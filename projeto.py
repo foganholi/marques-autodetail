@@ -92,7 +92,13 @@ def comando(cmd, cwd=ROOT, env=None, log=None, timeout=None):
 
 def maven(c, pasta, argumentos, log=None):
     comando(
-        [exigir(c, "maven"), "-B", "-ntp", f'-Dmaven.repo.local={c["maven_repo"]}', *argumentos],
+        [
+            exigir(c, "maven"),
+            "-B",
+            "-ntp",
+            f'-Dmaven.repo.local={c["maven_repo"]}',
+            *argumentos,
+        ],
         ROOT / pasta,
         ambiente(c),
         log,
@@ -133,7 +139,8 @@ def banco(c):
     pg = exigir(c, "postgres_bin", "pg_isready.exe").parent
     ready = (
         subprocess.run(
-            [str(pg / "pg_isready.exe"), "-h", "127.0.0.1", "-p", "55434"], capture_output=True
+            [str(pg / "pg_isready.exe"), "-h", "127.0.0.1", "-p", "55434"],
+            capture_output=True,
         ).returncode
         == 0
     )
@@ -167,7 +174,11 @@ def banco(c):
                 "start",
             ]
         )
-    for name in ["elite_apresentacao", "elite_integracao_apresentacao", "elite_e2e_apresentacao"]:
+    for name in [
+        "elite_apresentacao",
+        "elite_integracao_apresentacao",
+        "elite_e2e_apresentacao",
+    ]:
         if not sql(c, f"SELECT 1 FROM pg_database WHERE datname='{name}'"):
             sql(c, f"CREATE DATABASE {name}")
         print("Banco disponível:", name)
@@ -293,7 +304,11 @@ def preparar(c):
     for pasta in ["backend", "android/unidade-jvm", "integracao-http/integracao-jvm"]:
         maven(c, pasta, ["-DskipTests", "verify"])
     # A análise do APK usa JaCoCo 0.8.14; a análise da API continua em 0.8.12.
-    maven(c, "backend", ["dependency:get", "-Dartifact=org.jacoco:org.jacoco.report:0.8.14"])
+    maven(
+        c,
+        "backend",
+        ["dependency:get", "-Dartifact=org.jacoco:org.jacoco.report:0.8.14"],
+    )
     comando(
         [
             ROOT / "android/gradlew.bat",
@@ -416,12 +431,40 @@ def e2e(c, ciclo, amostra, offline=False):
         finally:
             if server.poll() is None:
                 subprocess.run(
-                    ["taskkill", "/PID", str(server.pid), "/T", "/F"], capture_output=True
+                    ["taskkill", "/PID", str(server.pid), "/T", "/F"],
+                    capture_output=True,
                 )
     return ROOT / "evidencias" / ciclo
 
 
-def testes(c, tipo, offline=False, amostra=False):
+def conferir_casos_entrega(folder, modulo, amostra=False):
+    """Confere os métodos JUnit contra os scripts que acompanharam o relatório entregue."""
+    referencia = json.loads((ROOT / "docs/CASOS_ENTREGA.json").read_text(encoding="utf8"))
+    previstos = {
+        (classe["classe"], metodo)
+        for classe in referencia["modulos"][modulo]
+        for metodo in classe["metodos"]
+    }
+    if amostra:
+        previstos = {
+            item for item in previstos if item[1].startswith(("CT045_", "CT054_", "CT062_"))
+        }
+    encontrados = [
+        (caso.get("classname"), caso.get("name"))
+        for xml in folder.rglob("TEST-*.xml")
+        for caso in ET.parse(xml).getroot().iter("testcase")
+    ]
+    if set(encontrados) != previstos or len(encontrados) != len(previstos):
+        raise RuntimeError(
+            f"Casos diferentes do documento em {modulo}: "
+            f"ausentes={sorted(previstos - set(encontrados))}; "
+            f"extras={sorted(set(encontrados) - previstos)}; "
+            f"execuções={len(encontrados)}, previstos={len(previstos)}."
+        )
+    print(f"Conferência com a entrega: {modulo}, {len(previstos)} métodos correspondentes.")
+
+
+def testes(c, tipo, offline=False, amostra=False, suite="entrega"):
     """Cria um ciclo novo e guarda resultados unitários, HTTP e E2E em escopos separados."""
     ciclo = "ciclo-" + dt.datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:5]
     dest = LOCAL / "resultados" / ciclo
@@ -438,13 +481,32 @@ def testes(c, tipo, offline=False, amostra=False):
         ]
     if tipo in ("integracao", "todos"):
         modules += [
-            ("api-integracao", "backend", "IntegracaoEquipeHTest,RegressoesIntegracaoEquipeHTest"),
+            (
+                "api-integracao",
+                "backend",
+                "IntegracaoEquipeHTest,RegressoesIntegracaoEquipeHTest",
+            ),
             ("http-integracao", "integracao-http/integracao-jvm", None),
+        ]
+    if suite == "entrega":
+        referencia = json.loads((ROOT / "docs/CASOS_ENTREGA.json").read_text(encoding="utf8"))
+        # Seletores explícitos impedem que regressões posteriores mudem o escopo da apresentação.
+        modules = [
+            (
+                nome,
+                pasta,
+                ",".join(
+                    classe["classe"] + "#" + "+".join(classe["metodos"])
+                    for classe in referencia["modulos"][nome]
+                ),
+            )
+            for nome, pasta, _ in modules
         ]
     summary = {
         "ciclo": ciclo,
         "tipo": tipo,
         "amostra": amostra,
+        "suite": suite,
         "modulos": [],
         "inicio": dt.datetime.now().astimezone().isoformat(),
     }
@@ -485,6 +547,8 @@ def testes(c, tipo, offline=False, amostra=False):
             data = resultados_junit(build / "surefire-reports")
             if not data["executados"]:
                 raise RuntimeError("Nenhum teste JUnit foi encontrado em " + str(build))
+            if suite == "entrega":
+                conferir_casos_entrega(build / "surefire-reports", name)
             summary["modulos"].append({"modulo": name, "pasta": str(build), **data})
             (dest / "resultado.json").write_text(
                 json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf8"
@@ -495,6 +559,8 @@ def testes(c, tipo, offline=False, amostra=False):
             summary["modulos"].append(
                 {"modulo": "e2e", "pasta": str(folder), **validar_e2e(folder)}
             )
+            if suite == "entrega":
+                conferir_casos_entrega(folder / "junit", "e2e", amostra)
         summary["estado"] = "CONCLUIDO"
     except (RuntimeError, KeyboardInterrupt) as error:
         summary["estado"] = "FALHOU"
@@ -537,12 +603,14 @@ def main():
     reports.add_argument("--tipo", choices=["unitarios", "integracao", "e2e", "todos"])
     reports.add_argument("--abrir", action="store_true")
     reports.add_argument("--completo", action="store_true")
+    reports.add_argument("--suite", choices=["entrega", "revisao"], default="entrega")
     install = subs.add_parser("instalar")
     install.add_argument("--modo", choices=["demo", "e2e"], default="demo")
     test = subs.add_parser("testes")
     test.add_argument("--tipo", choices=["unitarios", "integracao", "e2e", "todos"], required=True)
     test.add_argument("--offline", action="store_true")
     test.add_argument("--amostra", action="store_true")
+    test.add_argument("--suite", choices=["entrega", "revisao"], default="entrega")
     args = parser.parse_args()
     c = configuracao()
     if args.acao == "configurar":
@@ -580,11 +648,13 @@ def main():
     elif args.acao == "instalar":
         instalar(c, args.modo)
     elif args.acao == "testes":
-        testes(c, args.tipo, args.offline, args.amostra)
+        testes(c, args.tipo, args.offline, args.amostra, args.suite)
     elif args.acao == "relatorios":
         choices = []
         for f in (LOCAL / "resultados").glob("*/resultado.json"):
             data = json.loads(f.read_text(encoding="utf8"))
+            if data.get("suite", "revisao") != args.suite:
+                continue
             modulos = {m["modulo"] for m in data["modulos"]}
             tipo = data.get("tipo") or (
                 "e2e"
@@ -597,12 +667,21 @@ def main():
                 choices.append(f)
         if not choices:
             raise RuntimeError("Execute os testes deste tipo antes de abrir os relatórios.")
-        dest = max(choices, key=lambda f: f.stat().st_mtime).parent
+        # A data da execução prevalece sobre edições posteriores dos metadados do ciclo.
+        dest = max(
+            choices,
+            key=lambda f: json.loads(f.read_text(encoding="utf8")).get("inicio", ""),
+        ).parent
         print("Ciclo:", dest)
+        print("Suíte:", args.suite)
         data = json.loads((dest / "resultado.json").read_text(encoding="utf8"))
         print(
             "Seleção:",
-            "amostra de jornadas" if data.get("amostra") else "ciclo completo do tipo selecionado",
+            (
+                "amostra de jornadas"
+                if data.get("amostra")
+                else "ciclo completo do tipo selecionado"
+            ),
         )
         for module in data["modulos"]:
             folder = Path(module["pasta"])
@@ -615,7 +694,9 @@ def main():
             ]
             if module["modulo"] == "e2e":
                 junit_index = min(
-                    (folder / "site").rglob("index.html"), key=lambda f: len(f.parts), default=None
+                    (folder / "site").rglob("index.html"),
+                    key=lambda f: len(f.parts),
+                    default=None,
                 )
                 if junit_index is not None and junit_index not in principais:
                     principais.insert(0, junit_index)

@@ -71,6 +71,8 @@ Veja [o passo a passo no Android Studio e no emulador](docs/EMULADOR.md).
 
 Execute na raiz, em outro terminal. Cada comando cria um ciclo novo e não substitui os resultados anteriores.
 
+A suíte padrão é `entrega`: **97 unitários, 88 de integração e 42 cenários E2E**, conforme os scripts e o relatório entregues na Etapa 4. A lista de classes e métodos fica em [docs/CASOS_ENTREGA.json](docs/CASOS_ENTREGA.json). O executor confere essa correspondência nos XMLs JUnit. As seis regressões acrescentadas em 30/11 são executadas somente ao selecionar `--suite revisao`. Tempos, taxas de sucesso e cobertura de uma nova execução pertencem ao novo ciclo; o histórico do documento não é substituído. Veja [a explicação da correspondência com a entrega](docs/TESTES.md#correspondência-com-o-documento-entregue).
+
 ```powershell
 # Regras isoladas da API e componentes Kotlin na JVM
 .\executar.cmd testes --tipo unitarios

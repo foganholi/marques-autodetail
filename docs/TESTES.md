@@ -1,5 +1,33 @@
 # Testes e demonstração ao vivo
 
+## Correspondência com o documento entregue
+
+A execução padrão usa a suíte `entrega`, com os mesmos IDs, cenários e verificações dos scripts que acompanharam `Equipe_H_Relatorio.pdf`. O arquivo [CASOS_ENTREGA.json](CASOS_ENTREGA.json) identifica cada classe e método do pacote entregue. Ao final de cada módulo, o executor confere os nomes dos métodos nos XMLs JUnit contra essa lista; casos ausentes, extras ou repetidos interrompem a conferência.
+
+| Tipo/módulo | Métodos distintos da entrega |
+|---|---:|
+| Unitário da API | 70 |
+| Unitário Kotlin JVM | 27 |
+| Integração da API | 69 |
+| Integração HTTP Android JVM | 19 |
+| E2E | 42 |
+| Total | 227 |
+
+O relatório entregue registra **227 aprovações em 228 execuções**: são 227 métodos distintos, com uma falha E2E e seu reteste. Uma nova execução gera seus próprios resultados, tempos e cobertura; não precisa reproduzir a falha antiga e não deve reutilizar seus números. O documento e seus resultados históricos permanecem preservados.
+
+Na revisão de 30/11, foram acrescentados seis testes: EX039–EX042 e EXI047–EXI048. Eles ficam fora da suíte padrão da apresentação. Para executá-los junto dos demais, use explicitamente `--suite revisao`, inclusive ao abrir seus relatórios. A revisão também passou a autenticar o proprietário na preparação de CT019, EX008 e EX012; as ações testadas e as asserções originais foram mantidas. Os demais ajustes nos testes originais foram comentários, formatação e imports necessários.
+
+```powershell
+# Mesmos testes do documento (também é o comportamento padrão)
+.\executar.cmd testes --tipo unitarios --suite entrega --offline
+.\executar.cmd testes --tipo integracao --suite entrega --offline
+.\executar.cmd testes --tipo e2e --suite entrega --offline
+
+# Opcional: incluir as seis regressões posteriores, em ciclo separado
+.\executar.cmd testes --tipo todos --suite revisao --offline
+.\executar.cmd relatorios --suite revisao --abrir
+```
+
 ## Preparação
 
 Antes do dia da apresentação, execute `executar.cmd verificar` e `executar.cmd preparar`, instale o APK `demo` e rode as suítes com a internet disponível. Assim o Maven, o Gradle e o SDK já estarão preparados. Mantenha os comandos visíveis no terminal para o professor acompanhar a execução real.
@@ -36,7 +64,7 @@ Antes do dia da apresentação, execute `executar.cmd verificar` e `executar.cmd
 
 Para executar todos os cenários E2E, retire `--amostra`. Para executar tudo em sequência, use `--tipo todos`. A suíte completa demora mais do que a amostra porque reinicia os dados e percorre diversas telas em cada cenário.
 
-O comando `relatorios` mostra o ciclo mais recente do tipo escolhido. Se esse ciclo for uma amostra, seus números e sua cobertura se referem somente à amostra. Para abrir o último ciclo completo, use `executar.cmd relatorios --tipo e2e --completo --abrir` e identifique a data desse ciclo ao apresentar. Não apresente a cobertura do ciclo completo como se tivesse sido obtida pela amostra acabada de executar.
+O comando `relatorios` mostra o ciclo mais recente pela data de execução, do tipo e da suíte escolhidos; a suíte padrão é `entrega`. Ciclos anteriores sem classificação são identificados como `revisao`. Os dois ciclos E2E já conferidos contra a lista da entrega foram classificados como `entrega`, preservando resultados e datas; essa classificação não representa uma nova execução. Se o ciclo for uma amostra, seus números e sua cobertura se referem somente à amostra. Para abrir o último ciclo completo, use `executar.cmd relatorios --tipo e2e --completo --abrir` e identifique a data desse ciclo ao apresentar. Não apresente a cobertura do ciclo completo como se tivesse sido obtida pela amostra acabada de executar.
 
 Na máquina desta revisão, o comando completo de E2E levou aproximadamente 18 minutos; a amostra de três casos levou aproximadamente 2 minutos e 17 segundos, incluindo preparação e coleta dos relatórios. São tempos observados nesta execução, não uma previsão para qualquer computador. Se o professor solicitar a suíte completa, inicie-a com antecedência e acompanhe a saída ao vivo.
 
