@@ -1,134 +1,143 @@
-# Marques AutoDetail
+# Elite AutoDetail
 
-Aplicativo Android nativo em Kotlin/XML com backend Spring Boot. O Android continua consumindo a API REST do Spring Boot via Retrofit; o banco online passa a ser Supabase PostgreSQL.
+Aplicativo acadêmico que conecta clientes e empresas de estética automotiva para consultar serviços, reservar horários e acompanhar atendimentos.
 
-## Arquitetura
+**Equipe H:** Letícia Brandão Torchia e Matheus Foganholi Bispo Dantas.
 
-- `app`: aplicativo Android nativo.
-- `marques-autodetail-api`: API Spring Boot com autenticação JWT, Spring Security e Spring Data JPA.
-- Banco de dados: Supabase PostgreSQL.
+## Organização dos fontes
 
-## Variaveis de ambiente da API
+| Pasta/arquivo | Responsabilidade |
+|---|---|
+| `android/app` | Aplicativo Kotlin e telas XML; jornadas Espresso em `src/androidTest` |
+| `backend` | API Java 17 com Spring Boot, regras, persistência JPA e testes JUnit |
+| `android/unidade-jvm` | Testes unitários dos componentes Kotlin reais, sem emulador |
+| `integracao-http/integracao-jvm` | Retrofit, OkHttp e Gson reais com MockWebServer |
+| `projeto.py`, `executar.cmd` | Comandos para preparar o ambiente e executar a demonstração |
+| `ambiente_e2e.py`, `Executar_E2E.py` | API, proxy de falhas, fixtures e execução das jornadas no emulador |
+| `gerar_cobertura_e2e.py`, `CoberturaE2E.java` | Coleta e análise de cobertura da API e do APK |
+| `docs` | Guias de instalação, execução dos testes e leitura do código |
 
-Configure estas variaveis no ambiente local e tambem no provedor de deploy:
+Os pacotes Java/Kotlin mantêm `marquesautodetail`, nome original do projeto, para preservar os identificadores e os contratos existentes. O nome exibido do produto é Elite AutoDetail. A interface atual é Android; uma migração multiplataforma ainda é um plano futuro.
 
-```env
-DATABASE_URL=jdbc:postgresql://db.PROJECT_REF.supabase.co:5432/postgres?sslmode=require
-DATABASE_USERNAME=marques_api_user
-DATABASE_PASSWORD=sua-senha-do-usuario-do-backend
-JWT_SECRET=um-segredo-longo-com-pelo-menos-32-caracteres
-PORT=8080
+## Antes da apresentação
+
+Nesta máquina, os caminhos das ferramentas ficam em `.local/ferramentas.json`, ignorado pelo Git. Na raiz do projeto, abra um PowerShell e execute:
+
+```powershell
+.\executar.cmd verificar
+.\executar.cmd banco
+.\executar.cmd preparar
 ```
 
-Para ambientes sem IPv6, use a connection string do Supavisor em session mode e mantenha o prefixo JDBC:
+Para configurar outra máquina, instale Python 3, Java 17, Maven 3.9+, PostgreSQL e Android Studio/SDK. O projeto Android usa Gradle 9.5.0 e o JDK compatível com esse Gradle; a configuração validada nesta máquina utiliza JDK 25 para o Android e Java 17 para a API. Configure os caminhos, adaptando o exemplo:
 
-```env
-DATABASE_URL=jdbc:postgresql://aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require
-DATABASE_USERNAME=marques_api_user.PROJECT_REF
-DATABASE_PASSWORD=sua-senha-do-usuario-do-backend
+```powershell
+python projeto.py configurar --java17 "C:\Ferramentas\jdk17" --java-gradle "C:\Ferramentas\jdk25" --maven "C:\Ferramentas\maven\bin\mvn.cmd" --postgres-bin "C:\Ferramentas\postgresql\bin" --sdk "C:\Android\Sdk"
+.\executar.cmd verificar
 ```
 
-Evite o pooler em transaction mode para esta API JPA/Hibernate, porque esse modo pode ser incompativel com prepared statements.
+Não é necessário copiar JDK, SDK, Maven ou banco para a pasta dos fontes. `configurar` grava apenas os caminhos locais, sem alterar as variáveis globais do Windows.
 
-## Configurar Supabase
+## Abrir o aplicativo no emulador
 
-1. Crie um projeto no Supabase.
-2. No Dashboard, abra `Project Settings > Database` ou o botao `Connect`.
-3. Copie a connection string de `Direct connection` se o deploy suportar IPv6, ou `Session pooler` se precisar de IPv4.
-4. Converta a URL para JDBC adicionando `jdbc:` no inicio e `?sslmode=require` no final quando necessario.
-5. Configure `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` e `JWT_SECRET` no ambiente da API.
+**Terminal 1 — API local:**
 
-O script SQL cria a role `marques_api_user` com permissoes e policies para a API Spring Boot. A senha dessa role deve ser definida fora do Git, por exemplo no SQL Editor:
-
-```sql
-alter role marques_api_user with password 'uma-senha-forte';
+```powershell
+.\executar.cmd api
 ```
 
-## Executar o SQL
+Mantenha esse terminal aberto. O comando prepara o banco `elite_apresentacao` e inicia a API em `http://localhost:18090/api` com o perfil `local`.
 
-1. Abra `SQL Editor` no Supabase.
-2. Cole o conteudo de `marques-autodetail-api/database/supabase_schema.sql`.
-3. Execute o script.
-4. Confirme que as tabelas `usuarios`, `enderecos`, `empresas`, `servicos`, `agendamentos`, `favoritos`, `avaliacoes` e `horarios_disponiveis` foram criadas.
+**Terminal 2 — compilar, instalar e abrir o Android:**
 
-O script cria constraints, foreign keys, indices, dados iniciais da empresa de demonstracao, servicos e horarios disponiveis. Ele tambem habilita RLS nas tabelas publicas. Como o Android nao acessa Supabase diretamente, a API Spring Boot deve conectar com usuario/senha do banco, nao com anon key.
-
-## Execucao local da API
-
-No diretorio `marques-autodetail-api`, configure as variaveis de ambiente e execute:
-
-```bash
-mvn spring-boot:run
+```powershell
+.\executar.cmd instalar --modo demo
 ```
 
-Ou gere o pacote:
+O comando inicia o AVD disponível, gera o APK e o instala com `adb install -r`. A variante `demo` usa `http://10.0.2.2:18090/api/`, endereço pelo qual o emulador acessa a API deste computador.
 
-```bash
-mvn clean package
-java -jar target/marques-autodetail-api-0.0.1-SNAPSHOT.jar
+O APK fica em `android/app/build/outputs/apk/demo/app-demo.apk`. É possível copiar esse arquivo e arrastá-lo para a janela do emulador. A API local também precisa estar em execução para usar os recursos online.
+
+Conta de empresa criada **somente no perfil de demonstração local**:
+
+- E-mail: `empresa@marques.com`
+- Senha: `123456`
+
+Para demonstrar o cliente, cadastre uma conta pela tela do aplicativo. São contas de demonstração; não use dados pessoais reais.
+
+Veja [o passo a passo no Android Studio e no emulador](docs/EMULADOR.md).
+
+## Executar os testes ao vivo
+
+Execute na raiz, em outro terminal. Cada comando cria um ciclo novo e não substitui os resultados anteriores.
+
+```powershell
+# Regras isoladas da API e componentes Kotlin na JVM
+.\executar.cmd testes --tipo unitarios
+
+# API com HTTP/PostgreSQL e cliente Retrofit com MockWebServer
+.\executar.cmd testes --tipo integracao
+
+# Três jornadas representativas no emulador: CT045, CT054 e CT062
+.\executar.cmd testes --tipo e2e --amostra
+
+# Todas as jornadas E2E
+.\executar.cmd testes --tipo e2e
+
+# Todas as suítes, em sequência
+.\executar.cmd testes --tipo todos
 ```
 
-A API sobe em `http://localhost:8080/api` por padrao.
+O modo `--amostra` executa somente três casos; não substitui a suíte E2E completa. O modo de testes instala a variante `.e2e`, separada do aplicativo `.demo`. As jornadas preparam e alteram apenas os dados do banco E2E.
 
-## Android
+Na primeira preparação, mantenha a internet disponível para resolver dependências do Maven e do Gradle. Depois de preparar e conferir o cache, a opção `--offline` permite executar com as dependências já baixadas:
 
-O app permanece usando Retrofit em `app/src/main/java/com/MatheusFoganholi/marquesautodetail/network/RetrofitClient.kt`.
-
-Durante desenvolvimento no emulador:
-
-```kotlin
-private const val BASE_URL = "http://10.0.2.2:8080/api/"
+```powershell
+.\executar.cmd testes --tipo unitarios --offline
+.\executar.cmd testes --tipo integracao --offline
+.\executar.cmd testes --tipo e2e --offline
 ```
 
-Depois do deploy da API Spring Boot, troque para a URL publica do backend:
+Não feche os testes quando aparecer um erro: a saída informa o caso que falhou. Os executores devolvem um código de falha; não transformam uma reprovação em aprovação nem repetem automaticamente um cenário até ele passar.
 
-```kotlin
-private const val BASE_URL = "https://sua-api-online.com/api/"
+## Abrir JUnit, JaCoCo e os tempos
+
+```powershell
+.\executar.cmd relatorios
+.\executar.cmd relatorios --tipo unitarios --abrir
 ```
 
-## Testes e build
+Resultados JVM ficam em `.local/resultados/<ciclo>/<modulo>/`:
 
-Para validar o backend:
+- `surefire-reports/TEST-*.xml`: resultados nativos JUnit, com o tempo de cada caso;
+- `site/surefire-report.html`: relatório HTML dos testes;
+- `site/jacoco/index.html`: cobertura JaCoCo;
+- `site/jacoco/jacoco.xml`: contadores de cobertura;
+- `resultado.json`, na pasta do ciclo: resumo lido dos XMLs, separado por módulo;
+- arquivos `.log`, na pasta do ciclo: saída real dos comandos executados.
 
-```bash
-cd marques-autodetail-api
-mvn clean package
-```
+Os resultados E2E ficam em `evidencias/<ciclo>/`, com `junit`, `site`, `imagens`, `code_coverage` e `jacoco`. São gerados localmente e ficam fora do Git. Não confunda taxa de sucesso dos testes com cobertura: a primeira conta aprovações; a segunda conta trechos do código executados. A cobertura de API, cliente HTTP e APK possui denominadores diferentes.
 
-Para validar o Android, use o Gradle wrapper na raiz:
+Veja [o guia dos testes e da apresentação](docs/TESTES.md) e [o mapa comentado dos fontes](docs/GUIA_CODIGO.md).
 
-```bash
-./gradlew test
-```
+## Ambiente local e publicação
 
-## Deploy da API
+Os testes utilizam PostgreSQL em `127.0.0.1:55434`, com bancos separados:
 
-Qualquer plataforma que execute Java 17 e exponha porta HTTP pode hospedar a API, como Render, Railway, Fly.io, DigitalOcean App Platform ou um VPS.
+- `elite_apresentacao`: uso manual do aplicativo;
+- `elite_integracao_apresentacao`: integração da API; recriado pelo perfil de teste;
+- `elite_e2e_apresentacao`: jornadas automatizadas e suas fixtures.
 
-O backend tambem possui um `Dockerfile` em `marques-autodetail-api/Dockerfile`, entao pode ser publicado como container. Para Render, ha um `render.yaml` na raiz com as variaveis sensiveis marcadas para configuracao manual no painel.
+O comando `banco` inicia um servidor local, se necessário, e cria os bancos ausentes. Não apaga os bancos existentes. As fixtures de integração e E2E removem registros **dos respectivos bancos de teste**.
 
-Checklist de deploy:
+As credenciais publicadas nos perfis locais são exclusivas da demonstração. A configuração normal da API continua exigindo `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` e `JWT_SECRET`. A criação da empresa de demonstração precisa de `app.seed-demo=true` e não ocorre por padrão.
 
-- Configurar Java 17.
-- Build command: `mvn clean package`.
-- Start command: `java -jar target/marques-autodetail-api-0.0.1-SNAPSHOT.jar`.
-- Definir `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET` e `PORT`.
-- Executar `marques-autodetail-api/database/supabase_schema.sql` no Supabase antes de iniciar a API com `spring.jpa.hibernate.ddl-auto=validate`.
-- Atualizar `BASE_URL` no Android para a URL publica da API.
+O repositório contém fontes, testes, configuração de compilação e os guias de execução. Runtimes, APKs compilados, resultados, vídeos, formulários e configurações da máquina não são versionados.
 
-Checklist para deixar online:
+`render.yaml` mantém a configuração de publicação manual da API e aponta para `backend`. O deploy automático permanece desabilitado. O roteiro da apresentação usa a API local e não depende do serviço online.
 
-1. Criar o projeto no Supabase.
-2. Executar o SQL em `marques-autodetail-api/database/supabase_schema.sql`.
-3. Criar o servico web no provedor usando Java 17 ou Docker.
-4. Configurar as variaveis de ambiente do backend.
-5. Fazer um teste de login em `/api/auth/login` com `empresa@marques.com` e senha `123456`.
-6. Atualizar `BASE_URL` no Android para a URL publica do backend.
+## Referências técnicas
 
-## Qualidade de Software e Testes
-
-O mapa mental da atividade acadêmica apresenta as principais características do projeto, seu funcionamento, finalidade, camadas mais suscetíveis a falhas e os testes prioritários.
-
-[Ver mapa mental e análise completa](docs/MAPA_MENTAL_QUALIDADE_TESTES.md)
-
-![Mapa mental — Qualidade de Software e Testes](docs/MAPA_MENTAL_QUALIDADE_TESTES.png)
+- [Android: iniciar o emulador pela linha de comando](https://developer.android.com/studio/run/emulator-commandline)
+- [Android Debug Bridge e instalação de APK](https://developer.android.com/tools/adb)
+- [Plugin JaCoCo para Maven](https://www.jacoco.org/jacoco/trunk/doc/maven.html)

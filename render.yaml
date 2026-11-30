@@ -1,8 +1,9 @@
+# Configuração de publicação manual da API; o push do código não ativa deploy automático.
 services:
   - type: web
     name: marques-autodetail-api
     runtime: docker
-    rootDir: marques-autodetail-api
+    rootDir: backend
     plan: free
     autoDeploy: false
     envVars:
