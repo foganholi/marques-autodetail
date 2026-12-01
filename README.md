@@ -2,78 +2,84 @@
 
 **Equipe H — Matheus Foganholi Bispo Dantas e Letícia Brandão Torchia.**
 
-## Como abrir o projeto na apresentação
+## Abrir no computador da faculdade
 
-Este passo a passo usa **o seu computador já configurado**, na pasta abaixo. Baixar o GitHub em outro computador exige instalar e configurar as ferramentas antes.
+### 1. Baixe o projeto
 
-### 1. Antes de ir à faculdade, prepare com internet
+No GitHub, clique em **Code > Download ZIP** e extraia o ZIP em uma pasta onde você possa gravar arquivos. Entre na pasta que contém **`README.md` e `executar.cmd`**.
 
-Abra o **PowerShell**, cole e execute uma linha por vez:
+Na barra de endereço do Explorador de Arquivos, digite **`powershell`** e pressione **Enter**. O terminal abrirá dentro da pasta baixada.
+
+### 2. Configure as ferramentas daquele computador
+
+O computador precisa ter **Python 3, JDK 17, JDK do Android Studio, Maven, PostgreSQL e Android SDK com emulador**. No Android Studio, confira a plataforma **Android 36.1** no **SDK Manager** e um aparelho virtual com a imagem instalada no **Device Manager**. Se não houver um, use **Create Device** e baixe a imagem antes de continuar.
+
+Execute uma linha por vez:
 
 ```powershell
-cd "C:\Users\mathe\Documents\Codex\EliteAutoDetail\Codigo"
+Get-ChildItem -Recurse -File | Unblock-File
+.\executar.cmd configurar
 .\executar.cmd verificar
 .\executar.cmd preparar
 ```
 
-Aguarde terminar sem erros. Isso confere as ferramentas e baixa as dependências antes da apresentação.
+`configurar` procura as ferramentas **nesse computador**. Se não encontrar alguma, pede o caminho onde ela está instalada; cole o caminho informado pelo laboratório. A configuração fica salva nesse computador.
 
-### 2. Na faculdade, inicie o banco e a API
+**Aguarde os comandos terminarem sem erros. Precisa de internet para baixar as dependências do projeto na primeira preparação, mesmo que os programas já estejam instalados. Faça essa preparação antes do horário da apresentação.**
 
-Abra o **primeiro PowerShell**:
+### 3. Inicie o banco e a API
+
+Nesse mesmo PowerShell:
 
 ```powershell
-cd "C:\Users\mathe\Documents\Codex\EliteAutoDetail\Codigo"
 .\executar.cmd api
 ```
 
-Esse comando inicia o **PostgreSQL e a API**. Espere aparecer **`API PRONTA: http://localhost:18090/api`**. **Deixe esse terminal aberto.**
+O comando prepara o banco e inicia a API **no computador da faculdade**. Espere aparecer **`API PRONTA: http://localhost:18090/api`**. **Mantenha esse primeiro terminal aberto.**
 
-### 3. Abra o aplicativo no emulador
+### 4. Abra o aplicativo no emulador
 
-Abra um **segundo PowerShell**:
+Volte à pasta do projeto no Explorador e abra **outro PowerShell** pela barra de endereço, como no passo 1. Execute:
 
 ```powershell
-cd "C:\Users\mathe\Documents\Codex\EliteAutoDetail\Codigo"
 .\executar.cmd instalar --modo demo
 ```
 
-Aguarde: o comando inicia o emulador, compila, instala e abre o aplicativo.
+O comando inicia o emulador, compila, instala e abre o aplicativo. Entre com **`empresa@marques.com`**, senha **`123456`**. Para mostrar o cliente, cadastre uma conta no próprio aplicativo.
 
-### 4. Entre no aplicativo
+## Executar e mostrar os testes ao professor
 
-- **E-mail:** `empresa@marques.com`
-- **Senha:** `123456`
+Use o **segundo PowerShell**, na pasta do projeto. Execute um comando por vez e espere terminar. São os mesmos casos do documento entregue.
 
-Para mostrar o cliente, cadastre uma conta pela tela do aplicativo. Mantenha o primeiro PowerShell aberto enquanto usar o app.
-
-## Como fazer os testes
-
-Use o **segundo PowerShell**, na mesma pasta. Execute um tipo por vez e espere terminar. Os comandos abaixo usam os mesmos testes do documento entregue.
-
-### 1. Testes unitários — 97 testes
+### 1. Unitários — 97 testes
 
 ```powershell
-.\executar.cmd testes --tipo unitarios --offline
+.\executar.cmd testes --tipo unitarios
 .\executar.cmd relatorios --tipo unitarios --abrir
 ```
 
-### 2. Testes de integração — 88 testes
+**O que mostrar:** no terminal, os testes executam as regras sem clicar nas telas. Depois, os relatórios abrem no navegador: no **JUnit**, mostre os aprovados, falhas e tempos; no **JaCoCo**, mostre a cobertura. São **70 testes da API e 27 de Kotlin**.
+
+### 2. Integração — 88 testes
 
 ```powershell
-.\executar.cmd testes --tipo integracao --offline
+.\executar.cmd testes --tipo integracao
 .\executar.cmd relatorios --tipo integracao --abrir
 ```
 
-### 3. Testes ponta a ponta — 42 cenários no emulador
+**O que mostrar:** acompanhe no terminal os testes da API com o PostgreSQL e do cliente HTTP. Nos relatórios, mostre resultados, tempos e cobertura de cada módulo: **69 testes da API e 19 do cliente HTTP**.
+
+### 3. Ponta a ponta — 42 cenários
 
 ```powershell
-.\executar.cmd testes --tipo e2e --offline
+.\executar.cmd testes --tipo e2e
 .\executar.cmd relatorios --tipo e2e --abrir
 ```
 
-A execução completa de ponta a ponta levou cerca de **18 minutos** neste computador. Inicie com tempo para acompanhar todos os cenários.
+**O que mostrar:** deixe o emulador visível. Os testes operam o aplicativo automaticamente, percorrendo telas, reservas e avaliações. **Não clique no emulador durante a execução.** Depois, abra os relatórios pelo segundo comando e mostre resultados, tempos e cobertura.
 
-### 4. Mostre os resultados ao professor
+A suíte E2E completa levou aproximadamente **18 minutos no computador usado na revisão**; o tempo na faculdade pode ser diferente. Reserve tempo para ela terminar.
 
-Os comandos `relatorios` abrem o **JUnit** (aprovações, falhas e tempos) e o **JaCoCo** (cobertura) do ciclo correspondente. Se algum teste falhar, mostre a falha registrada; os tempos e resultados são os da execução realizada ao vivo.
+### 4. Se o professor pedir o código de um teste
+
+Abra `backend/src/test/java/br/com/marquesautodetail/api/PlanoEquipeHTest.java`, procure um ID do documento, como **CT001**, e mostre a preparação dos dados, a ação e a verificação (`assert`/`verify`). Execute os testes e use os relatórios do ciclo que acabou de rodar. Se houver uma falha, mostre a falha registrada.

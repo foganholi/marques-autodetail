@@ -51,6 +51,123 @@ def exigir(c, chave, relativo=""):
     return p
 
 
+def configurar_computador(c):
+    """Localiza ferramentas do computador atual, sem depender da configuração de outro PC."""
+    programas = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+    locais = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
+
+    def pastas(padrao):
+        return sorted(programas.glob(padrao), reverse=True)
+
+    def versao_java(pasta):
+        try:
+            release = (pasta / "release").read_text(encoding="utf8")
+            return int(re.search(r'JAVA_VERSION="(\d+)', release).group(1))
+        except (OSError, AttributeError, ValueError):
+            return None
+
+    javas = [
+        Path(valor)
+        for valor in [c.get("java17"), c.get("java_gradle"), os.environ.get("JAVA_HOME")]
+        if valor
+    ]
+    for padrao in ["Java/*", "Eclipse Adoptium/*", "Microsoft/jdk*", "Amazon Corretto/*"]:
+        javas.extend(pastas(padrao))
+    javas.extend([programas / "Android/Android Studio/jbr"])
+    javas.extend(sorted((locais / "Programs").glob("Android Studio*/jbr")))
+
+    candidatos = {
+        "java17": [p for p in javas if versao_java(p) == 17],
+        "java_gradle": [
+            (
+                Path(c["java_gradle"])
+                if c.get("java_gradle")
+                and (CONFIG.exists() or os.environ.get("ELITE_GRADLE_JAVA_HOME"))
+                else programas / "Android/Android Studio/jbr"
+            ),
+            programas / "Android/Android Studio/jbr",
+            *[p for p in javas if (versao_java(p) or 0) >= 17],
+        ],
+        "maven": [
+            Path(v)
+            for v in [
+                c.get("maven"),
+                shutil.which("mvn.cmd"),
+                os.environ.get("MAVEN_HOME"),
+                os.environ.get("M2_HOME"),
+            ]
+            if v
+        ]
+        + pastas("Apache Software Foundation/apache-maven*")
+        + pastas("apache-maven*"),
+        "sdk": [Path(c["sdk"]), locais / "Android/Sdk"],
+        "postgres_bin": [
+            Path(v) for v in [c.get("postgres_bin"), shutil.which("psql.exe")] if v and v != "."
+        ]
+        + pastas("PostgreSQL/*/bin"),
+    }
+    rotulos = {
+        "java17": "pasta do Java 17 (contém bin/java.exe)",
+        "java_gradle": "pasta do JDK do Android Studio/Gradle (contém bin/java.exe)",
+        "maven": "pasta do Maven ou arquivo bin/mvn.cmd",
+        "sdk": "pasta do Android SDK (contém platform-tools/adb.exe)",
+        "postgres_bin": "pasta bin do PostgreSQL (contém psql.exe e initdb.exe)",
+    }
+
+    def normalizar(chave, valor):
+        pasta = Path(os.path.expandvars(str(valor).strip().strip('"'))).expanduser()
+        if chave in ("java17", "java_gradle"):
+            if pasta.name.lower() == "java.exe":
+                pasta = pasta.parent.parent
+            if (pasta / "bin/java.exe").is_file() and (pasta / "bin/javac.exe").is_file():
+                versao = versao_java(pasta)
+                if chave == "java17" and versao != 17:
+                    return None
+                if chave == "java_gradle" and (versao or 0) < 17:
+                    return None
+                return pasta
+        elif chave == "maven":
+            for arquivo in [pasta, pasta / "mvn.cmd", pasta / "bin/mvn.cmd"]:
+                if arquivo.is_file() and arquivo.name.lower() == "mvn.cmd":
+                    return arquivo
+        elif chave == "sdk":
+            if (pasta / "platform-tools/adb.exe").is_file() and (
+                pasta / "emulator/emulator.exe"
+            ).is_file():
+                return pasta
+        elif chave == "postgres_bin":
+            for diretorio in [pasta.parent if pasta.is_file() else pasta, pasta / "bin"]:
+                if all(
+                    (diretorio / nome).is_file()
+                    for nome in ["psql.exe", "initdb.exe", "pg_ctl.exe", "pg_isready.exe"]
+                ):
+                    return diretorio
+        return None
+
+    print("Configurando as ferramentas DESTE computador. Nenhum programa será instalado.")
+    for chave, opcoes in candidatos.items():
+        escolhido = next((p for v in opcoes if (p := normalizar(chave, v)) is not None), None)
+        while escolhido is None:
+            print("Não localizado:", rotulos[chave])
+            try:
+                informado = input("Cole o caminho instalado neste computador: ").strip()
+            except EOFError as erro:
+                raise RuntimeError(
+                    "Execute configurar em um terminal para informar " + rotulos[chave]
+                ) from erro
+            if not informado:
+                raise RuntimeError("Configuração interrompida; informe " + rotulos[chave])
+            escolhido = normalizar(chave, informado)
+            if escolhido is None:
+                print(
+                    "Esse caminho não contém a ferramenta ou a versão exigida. Confira e tente novamente."
+                )
+        c[chave] = str(escolhido.resolve())
+        print("OK", chave + ":", c[chave])
+    c["python"] = sys.executable
+    return c
+
+
 def ambiente(c, gradle=False):
     """Prepara somente o ambiente do subprocesso, sem alterar variáveis do Windows."""
     env = os.environ.copy()
@@ -614,7 +731,10 @@ def main():
     args = parser.parse_args()
     c = configuracao()
     if args.acao == "configurar":
-        c.update({k: v for k, v in vars(args).items() if k != "acao" and v is not None})
+        informados = {k: v for k, v in vars(args).items() if k != "acao" and v is not None}
+        c.update(informados)
+        if not informados:
+            c = configurar_computador(c)
         CONFIG.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding="utf8")
         print("Configuração local salva:", CONFIG)
         if Path(c["sdk"]).is_dir():
