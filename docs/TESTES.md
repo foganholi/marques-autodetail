@@ -30,6 +30,8 @@ Na revisão de 30/11, foram acrescentados seis testes: EX039–EX042 e EXI047–
 
 ## Preparação
 
+No ajuste de 02/12, as massas de cadastro empresarial receberam o novo campo obrigatório CNPJ e o helper de login E2E passou a selecionar explicitamente Cliente ou Empresa. Os IDs e as verificações dos casos foram preservados. A conferência funcional desse ajuste não substitui nem atualiza os resultados históricos da entrega.
+
 Antes do dia da apresentação, execute `executar.cmd verificar` e `executar.cmd preparar`, instale o APK `demo` e rode as suítes com a internet disponível. Assim o Maven, o Gradle e o SDK já estarão preparados. Mantenha os comandos visíveis no terminal para o professor acompanhar a execução real.
 
 ## O que cada tipo verifica

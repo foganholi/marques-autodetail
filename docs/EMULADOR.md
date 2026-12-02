@@ -9,11 +9,22 @@
 
 ## Configurar o emulador
 
-1. Instale o Android Studio e conclua a instalação do Android SDK.
-2. No SDK Manager, instale a plataforma **Android 36.1**, Platform Tools e Android Emulator.
-3. No Device Manager, crie um aparelho virtual e baixe uma imagem de sistema compatível. A configuração usada neste computador tem o AVD `EliteAutoDetail_API_36_1`.
+1. Instale o [Android Studio](https://developer.android.com/studio/install) e conclua a instalação do Android SDK.
+2. No SDK Manager, instale a plataforma **API 36.1**, **Build-Tools 36.0.0**, **Platform-Tools**, **Command-line Tools** e **Android Emulator**.
+3. No Device Manager, use **+ > Create Virtual Device**, escolha **Pixel 6** e baixe a imagem **Google APIs, API 36.1, x86_64** para um PC Intel/AMD. Nomeie o AVD como `EliteAutoDetail_API_36_1`, finalize e clique em **Play**.
 4. Configure o JDK do Gradle. O wrapper do projeto utiliza Gradle 9.5.0; nesta máquina foi validado com JDK 25.
 5. Abra a pasta `android` e aguarde a sincronização. Confirme que o SDK Location aponta para o SDK instalado.
+
+No SDK Manager, copie o campo **Android SDK Location** se o projeto pedir o caminho. Use o SDK daquele computador. O [README](../README.md) apresenta a sequência completa para preparar um computador novo.
+
+## Usar a versão online sem iniciar banco local
+
+1. Inicie o emulador pelo **Device Manager**.
+2. No navegador do computador, abra https://elite-9a6d47.89-117-144-81.sslip.io/ e baixe o APK.
+3. Arraste o APK para a tela do emulador e aguarde a instalação, conforme o [guia oficial](https://developer.android.com/studio/run/emulator-install-add-files).
+4. Abra o aplicativo, selecione **Cliente** ou **Empresa** e entre com a conta correspondente. O cadastro empresarial exige CNPJ; o de cliente não.
+
+Essa variante usa a API e o PostgreSQL da VPS. A internet é necessária; as instruções seguintes servem para compilar e executar a cópia local.
 
 ## Instalar pelo comando do projeto
 
@@ -54,6 +65,7 @@ Adapte o caminho do SDK ao computador. A instalação com `-r` atualiza o aplica
 |---|---|---|---|
 | `demo` | termina em `.demo` | porta `18090` | Apresentação manual |
 | `debug` | termina em `.e2e` | proxy na porta `18081` | Testes Espresso |
+| `online` | termina em `.online` | endereço HTTPS informado ao compilar | Uso conectado à VPS |
 
 O proxy E2E permite injetar falhas de rede identificadas. Ele é iniciado pelo executor de testes e não é necessário para usar a variante `demo`.
 

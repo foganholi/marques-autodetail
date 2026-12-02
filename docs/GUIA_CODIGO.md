@@ -4,11 +4,18 @@ Os comentários nos próprios fontes explicam a responsabilidade de cada classe.
 
 ## Fluxo principal
 
+No login, `LoginActivity` envia o perfil selecionado e `AuthService` confere esse perfil antes de gerar a sessão. No cadastro empresarial, `CadastroActivity` exige o CNPJ e a API o grava em `Empresa`; o perfil da empresa exibe esse dado. O cadastro de cliente usa sua própria rota e não exige CNPJ.
+
 Tela Android → ApiService/RetrofitClient → Controller → Service → Repository → PostgreSQL.
 
 As telas exibem e recolhem dados. Os serviços aplicam regras e autorização. DTOs são contratos JSON; entidades JPA representam a persistência. Os testes unitários controlam dependências; a integração atravessa HTTP e banco; o E2E também percorre a interface.
 
 ## Arquivos comentados
+
+| Arquivo | Responsabilidade |
+|---|---|
+| [android/app/src/main/java/com/MatheusFoganholi/marquesautodetail/adapter/CabecalhoEmpresasAdapter.kt](../android/app/src/main/java/com/MatheusFoganholi/marquesautodetail/adapter/CabecalhoEmpresasAdapter.kt) | Insere saudação e filtros na mesma lista rolável do catálogo, evitando rolagens sobrepostas. |
+| [android/app/src/androidTest/java/com/MatheusFoganholi/marquesautodetail/CatalogoCompletoRegressionTest.kt](../android/app/src/androidTest/java/com/MatheusFoganholi/marquesautodetail/CatalogoCompletoRegressionTest.kt) | Verifica no emulador que as quatro empresas continuam acessíveis depois de duas reservas e do retorno das telas de perfil e histórico. É uma regressão adicional à suíte da entrega. |
 
 | Arquivo | O que faz |
 |---|---|
