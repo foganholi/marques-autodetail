@@ -11,10 +11,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.MatheusFoganholi.marquesautodetail.R
 import com.MatheusFoganholi.marquesautodetail.adapter.EmpresaAdapter
+import com.MatheusFoganholi.marquesautodetail.adapter.CabecalhoEmpresasAdapter
 import com.MatheusFoganholi.marquesautodetail.data.LocalMarketplaceRepository
 import com.MatheusFoganholi.marquesautodetail.dto.EmpresaResponse
 import com.MatheusFoganholi.marquesautodetail.dto.toModel
@@ -32,6 +34,7 @@ class ClienteHomeActivity : AppCompatActivity() {
 
     private lateinit var adapter: EmpresaAdapter
     private lateinit var txtLocalizacao: TextView
+    private var consultaEmpresas: Call<List<EmpresaResponse>>? = null
 
     private val pedirPermissaoLocalizacao =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -43,9 +46,12 @@ class ClienteHomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_cliente_home)
         ajustarBarrasDoSistema()
 
+        val lista = findViewById<RecyclerView>(R.id.recyclerEmpresasProximas)
+        lista.layoutManager = LinearLayoutManager(this)
+        val cabecalho = layoutInflater.inflate(R.layout.item_cabecalho_empresas, lista, false)
         val session = SessionManager(this)
-        findViewById<TextView>(R.id.txtSaudacaoCliente).text = "Olá, ${session.nomeAtual()}"
-        txtLocalizacao = findViewById(R.id.txtLocalizacaoCliente)
+        cabecalho.findViewById<TextView>(R.id.txtSaudacaoCliente).text = "Olá, ${session.nomeAtual()}"
+        txtLocalizacao = cabecalho.findViewById(R.id.txtLocalizacaoCliente)
 
         adapter =
             EmpresaAdapter(emptyList()) { empresa ->
@@ -54,12 +60,15 @@ class ClienteHomeActivity : AppCompatActivity() {
                 startActivity(intent)
             }
 
-        findViewById<RecyclerView>(R.id.recyclerEmpresasProximas).apply {
-            layoutManager = LinearLayoutManager(this@ClienteHomeActivity)
-            adapter = this@ClienteHomeActivity.adapter
+        lista.apply {
+            // Cabeçalho e cartões compartilham a mesma rolagem, sem cortar a lista ao atualizar.
+            val config = ConcatAdapter.Config.Builder()
+                .setStableIdMode(ConcatAdapter.Config.StableIdMode.ISOLATED_STABLE_IDS)
+                .build()
+            adapter = ConcatAdapter(config, CabecalhoEmpresasAdapter(cabecalho), this@ClienteHomeActivity.adapter)
         }
 
-        findViewById<Chip>(R.id.chipUsarLocalizacao).setOnClickListener {
+        cabecalho.findViewById<Chip>(R.id.chipUsarLocalizacao).setOnClickListener {
             pedirPermissaoLocalizacao.launch(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -112,14 +121,17 @@ class ClienteHomeActivity : AppCompatActivity() {
             if (localizacao != null) "Empresas próximas da sua localização"
             else "Empresas próximas de São Paulo"
 
-        RetrofitClient.api(this)
-            .listarEmpresasProximas(lat, lng)
-            .enqueue(
+        // Uma resposta anterior não pode substituir a consulta mais recente ao voltar à tela.
+        consultaEmpresas?.cancel()
+        val consulta = RetrofitClient.api(this).listarEmpresasProximas(lat, lng)
+        consultaEmpresas = consulta
+        consulta.enqueue(
                 object : Callback<List<EmpresaResponse>> {
                     override fun onResponse(
                         call: Call<List<EmpresaResponse>>,
                         response: Response<List<EmpresaResponse>>,
                     ) {
+                        if (call !== consultaEmpresas || isFinishing || isDestroyed) return
                         val empresas = response.body()
                         if (response.isSuccessful && empresas != null) {
                             adapter.atualizar(empresas.map { it.toModel() })
@@ -129,10 +141,16 @@ class ClienteHomeActivity : AppCompatActivity() {
                     }
 
                     override fun onFailure(call: Call<List<EmpresaResponse>>, t: Throwable) {
+                        if (call.isCanceled || call !== consultaEmpresas || isFinishing || isDestroyed) return
                         carregarFallbackLocal()
                     }
                 }
             )
+    }
+
+    override fun onDestroy() {
+        consultaEmpresas?.cancel()
+        super.onDestroy()
     }
 
     private fun carregarFallbackLocal() {

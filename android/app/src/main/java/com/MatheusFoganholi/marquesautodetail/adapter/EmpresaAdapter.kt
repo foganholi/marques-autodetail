@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.DiffUtil
 import com.MatheusFoganholi.marquesautodetail.R
 import com.MatheusFoganholi.marquesautodetail.model.EmpresaAutomotiva
 import java.util.Locale
@@ -15,6 +16,13 @@ class EmpresaAdapter(
     private var empresas: List<EmpresaAutomotiva>,
     private val onDetalhesClick: (EmpresaAutomotiva) -> Unit,
 ) : RecyclerView.Adapter<EmpresaAdapter.ViewHolder>() {
+
+    init {
+        setHasStableIds(true)
+        stateRestorationPolicy = StateRestorationPolicy.PREVENT_WHEN_EMPTY
+    }
+
+    override fun getItemId(position: Int): Long = empresas[position].id.toLong()
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val txtNomeEmpresa: TextView = itemView.findViewById(R.id.txtNomeEmpresa)
@@ -45,7 +53,17 @@ class EmpresaAdapter(
     override fun getItemCount(): Int = empresas.size
 
     fun atualizar(novasEmpresas: List<EmpresaAutomotiva>) {
-        empresas = novasEmpresas
-        notifyDataSetChanged()
+        val anteriores = empresas
+        val atuais = novasEmpresas.toList()
+        val diferencas = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = anteriores.size
+            override fun getNewListSize() = atuais.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                anteriores[oldItemPosition].id == atuais[newItemPosition].id
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                anteriores[oldItemPosition] == atuais[newItemPosition]
+        })
+        empresas = atuais
+        diferencas.dispatchUpdatesTo(this)
     }
 }

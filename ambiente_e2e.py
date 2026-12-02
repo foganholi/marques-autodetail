@@ -199,6 +199,22 @@ class Control(http.server.BaseHTTPRequestHandler):
                     f"INSERT INTO horarios_disponiveis(empresa_id,dia_semana,hora_inicio,hora_fim,ativo) VALUES(1,'{day}','09:00','12:00',true)"
                 )
                 result = f
+            elif self.path == "/seed-catalogo-com-reservas":
+                f = fixtures()
+                nomes = ["Elite AutoDetail E2E"]
+                for indice in range(2, 5):
+                    nome = f"Empresa Catálogo {indice}"
+                    api("auth/register/empresa", {
+                        "nome": nome, "nomeFantasia": nome,
+                        "email": f"ui.catalogo.{indice}@example.test", "senha": "senha-e2e-123",
+                    })
+                    nomes.append(nome)
+                for hora in ("09:00", "10:00"):
+                    api("agendamentos", {
+                        "empresaId": 1, "servicoId": 1, "data": f["date"], "hora": hora,
+                        "observacao": "Regressão do catálogo após duas reservas, ambiente local isolado.",
+                    }, f["a"]["token"])
+                result = {**f, "nomesEmpresas": nomes}
             elif self.path.startswith("/fault?"):
                 query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
                 path = query["path"][0]

@@ -485,7 +485,7 @@ def validar_e2e(folder):
     return data
 
 
-def e2e(c, ciclo, amostra, offline=False):
+def e2e(c, ciclo, amostra, offline=False, classes=None):
     """Executa o Espresso contra a API e o banco reais em um ambiente exclusivo de testes."""
     banco(c)
     emulador(c)
@@ -531,7 +531,9 @@ def e2e(c, ciclo, amostra, offline=False):
             else:
                 raise RuntimeError("Ambiente E2E não iniciou; consulte .local/e2e-ambiente.log.")
             args = ["--ciclo", ciclo] + ([] if offline else ["--online"])
-            if amostra:
+            if classes:
+                args += ["--classes", classes]
+            elif amostra:
                 prefix = "com.MatheusFoganholi.marquesautodetail.EliteE2ETest#"
                 args += [
                     "--classes",
