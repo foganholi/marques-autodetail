@@ -2,6 +2,16 @@
 
 **Equipe H — Matheus Foganholi Bispo Dantas e Letícia Brandão Torchia.**
 
+## Quero executar os testes unitários e de integração
+
+Depois de baixar e extrair o ZIP, abra estes arquivos com **dois cliques**, um de cada vez:
+
+1. **Preparar_Testes.cmd** — configura as ferramentas deste computador e baixa dependências. Aguarde **PREPARACAO CONCLUIDA**. Faça isso uma vez antes da apresentação.
+2. **Testes_Unitarios.cmd** — executa os unitários e abre os relatórios. Aguarde **EXECUCAO CONCLUIDA**.
+3. **Testes_Integracao.cmd** — executa a integração e abre os relatórios. Aguarde **EXECUCAO CONCLUIDA**.
+
+**[Abrir o passo a passo bem explicado: onde clicar, o que vai aparecer e o que mostrar ao professor](docs/TESTES_PASSO_A_PASSO.md).** Esses arquivos precisam dos programas instalados no computador e não iniciam testes no banco da VPS. Para unitários e integração, o emulador pode ficar fechado.
+
 **Para mostrar o aplicativo na faculdade, use a versão online do passo 3. A API e o banco já funcionam na VPS; não é necessário iniciá-los no computador do laboratório.** Os passos 4 e 5 são para executar os testes automáticos em um ambiente separado.
 
 ## 1. Baixar e abrir no computador da faculdade
