@@ -115,6 +115,9 @@ class EmpresaPerfilActivity : AppCompatActivity() {
     }
 
     private fun preencher(e: EmpresaResponse) {
+        val cnpj = e.cnpj.orEmpty()
+        val formatado = if (cnpj.length == 14) "${cnpj.take(2)}.${cnpj.substring(2, 5)}.${cnpj.substring(5, 8)}/${cnpj.substring(8, 12)}-${cnpj.takeLast(2)}" else cnpj.ifBlank { "Não informado" }
+        findViewById<TextView>(R.id.txtEmpresaCnpj).text = "CNPJ: $formatado"
         edtNome.setText(e.nomeFantasia)
         edtDescricao.setText(e.descricao ?: "")
         edtTelefone.setText(e.telefone ?: "")

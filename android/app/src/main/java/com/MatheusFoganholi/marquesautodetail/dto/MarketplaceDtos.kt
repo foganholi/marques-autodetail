@@ -16,6 +16,7 @@ data class EmpresaResponse(
     val mediaAvaliacao: Double? = null,
     val aberta: Boolean? = null,
     val distanciaKm: Double? = null,
+    val cnpj: String? = null,
 )
 
 data class EmpresaRequest(

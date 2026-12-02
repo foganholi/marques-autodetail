@@ -42,6 +42,10 @@ public class AuthService {
 
   @Transactional
   public AuthResponse cadastrarEmpresa(RegisterRequest r) {
+    // O CNPJ é obrigatório somente para empresas. A validação local não consulta a Receita Federal.
+    if (r.cnpj() == null || !r.cnpj().matches("[0-9./ -]+")
+        || r.cnpj().replaceAll("[^0-9]", "").length() != 14)
+      throw new IllegalArgumentException("Informe o CNPJ da empresa com 14 números");
     return cadastrar(r, Role.EMPRESA);
   }
 
@@ -59,6 +63,7 @@ public class AuthService {
     if (role == Role.EMPRESA) {
       Empresa e = new Empresa();
       e.setUsuario(u);
+      e.setCnpj(r.cnpj().replaceAll("[^0-9]", ""));
       e.setNomeFantasia(
           r.nomeFantasia() != null && !r.nomeFantasia().isBlank() ? r.nomeFantasia() : r.nome());
       e.setDescricao("Estética automotiva cadastrada na plataforma Marques AutoDetail.");
@@ -81,6 +86,10 @@ public class AuthService {
   public AuthResponse login(LoginRequest r) {
     authManager.authenticate(new UsernamePasswordAuthenticationToken(r.email(), r.senha()));
     Usuario u = usuarios.findByEmail(r.email()).orElseThrow();
+    // A seleção é conferida no servidor antes de emitir qualquer token de sessão.
+    if (r.role() != null && !u.getRole().name().equals(r.role()))
+      throw new org.springframework.security.access.AccessDeniedException(
+          "Esta conta é de " + (u.getRole() == Role.EMPRESA ? "empresa. Selecione Empresa." : "cliente. Selecione Cliente."));
     Long empresaId = empresas.findByUsuario(u).map(Empresa::getId).orElse(null);
     return new AuthResponse(
         jwt.gerarToken(u), u.getId(), u.getNome(), u.getEmail(), u.getRole().name(), empresaId);

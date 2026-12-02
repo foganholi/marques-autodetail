@@ -89,7 +89,8 @@ public class EmpresaService {
         e.getLongitude(),
         e.getMediaAvaliacao(),
         e.getAberta(),
-        d);
+        d,
+        e.getCnpj());
   }
 
   private double distanciaKm(double lat1, double lon1, double lat2, double lon2) {

@@ -6,6 +6,7 @@ package com.MatheusFoganholi.marquesautodetail.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.RadioGroup
@@ -21,6 +22,7 @@ import com.MatheusFoganholi.marquesautodetail.util.ajustarBarrasDoSistema
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import org.json.JSONObject
 
 class CadastroActivity : AppCompatActivity() {
 
@@ -31,6 +33,7 @@ class CadastroActivity : AppCompatActivity() {
     private lateinit var btnCriarConta: Button
     private lateinit var btnVoltar: Button
     private lateinit var radioGroupTipoConta: RadioGroup
+    private lateinit var edtCnpj: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +47,12 @@ class CadastroActivity : AppCompatActivity() {
         btnCriarConta = findViewById(R.id.btnCriarConta)
         btnVoltar = findViewById(R.id.btnVoltar)
         radioGroupTipoConta = findViewById(R.id.radioGroupTipoConta)
+        edtCnpj = findViewById(R.id.edtCnpjCadastro)
+        radioGroupTipoConta.setOnCheckedChangeListener { _, _ -> atualizarTipoConta() }
+        if (intent.getStringExtra("perfil") == UserRole.EMPRESA.name) {
+            radioGroupTipoConta.check(R.id.rbContaEmpresa)
+        }
+        atualizarTipoConta()
 
         btnVoltar.setOnClickListener { finish() }
 
@@ -67,19 +76,36 @@ class CadastroActivity : AppCompatActivity() {
         }
     }
 
+    private fun atualizarTipoConta() {
+        val empresa = roleSelecionada() == UserRole.EMPRESA
+        edtCnpj.visibility = if (empresa) View.VISIBLE else View.GONE
+        edtNome.hint = if (empresa) "Nome da empresa" else "Seu nome"
+        btnCriarConta.text = if (empresa) "Criar conta de empresa" else "Criar conta de cliente"
+    }
+
     private fun roleSelecionada(): UserRole {
         return if (radioGroupTipoConta.checkedRadioButtonId == R.id.rbContaEmpresa) UserRole.EMPRESA
         else UserRole.CLIENTE
     }
 
     private fun cadastrarUsuario(nome: String, email: String, senha: String, role: UserRole) {
+        val cnpj = edtCnpj.text.toString().filter { it in '0'..'9' }
+        if (role == UserRole.EMPRESA && cnpj.length != 14) {
+            edtCnpj.error = "Informe o CNPJ com 14 números"
+            edtCnpj.requestFocus()
+            return
+        }
         val request =
             RegisterRequest(
                 nome = nome,
                 email = email,
                 senha = senha,
                 nomeFantasia = if (role == UserRole.EMPRESA) nome else null,
+                cnpj = if (role == UserRole.EMPRESA) cnpj else null,
             )
+        btnCriarConta.isEnabled = false
+        radioGroupTipoConta.getChildAt(0).isEnabled = false
+        radioGroupTipoConta.getChildAt(1).isEnabled = false
         val chamada =
             if (role == UserRole.EMPRESA) {
                 RetrofitClient.api(this).cadastrarEmpresa(request)
@@ -94,11 +120,16 @@ class CadastroActivity : AppCompatActivity() {
                     response: Response<AuthResponse>,
                 ) {
                     val auth = response.body()
+                    liberarFormulario()
                     if (response.isSuccessful && auth != null) {
+                        if (auth.role != role.name) {
+                            Toast.makeText(this@CadastroActivity, "O perfil recebido não corresponde ao cadastro solicitado", Toast.LENGTH_LONG).show()
+                            return
+                        }
                         SessionManager(this@CadastroActivity).salvarAuth(auth)
                         Toast.makeText(
                                 this@CadastroActivity,
-                                "Cadastro real criado no backend",
+                                "Conta criada com sucesso",
                                 Toast.LENGTH_SHORT,
                             )
                             .show()
@@ -111,7 +142,7 @@ class CadastroActivity : AppCompatActivity() {
                     } else {
                         Toast.makeText(
                                 this@CadastroActivity,
-                                "Erro ao cadastrar no backend",
+                                runCatching { JSONObject(response.errorBody()?.string() ?: "{}").optString("erro").ifBlank { "Não foi possível cadastrar. Confira os dados." } }.getOrDefault("Não foi possível cadastrar"),
                                 Toast.LENGTH_SHORT,
                             )
                             .show()
@@ -119,14 +150,21 @@ class CadastroActivity : AppCompatActivity() {
                 }
 
                 override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
+                    liberarFormulario()
                     Toast.makeText(
                             this@CadastroActivity,
-                            "Backend indisponível. Inicie a API Spring Boot.",
+                            "Não foi possível conectar. Verifique sua internet e tente novamente.",
                             Toast.LENGTH_LONG,
                         )
                         .show()
                 }
             }
         )
+    }
+
+    private fun liberarFormulario() {
+        btnCriarConta.isEnabled = true
+        radioGroupTipoConta.getChildAt(0).isEnabled = true
+        radioGroupTipoConta.getChildAt(1).isEnabled = true
     }
 }

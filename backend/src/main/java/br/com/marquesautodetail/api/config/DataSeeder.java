@@ -50,6 +50,7 @@ public class DataSeeder {
         e.setNomeFantasia("Elite AutoDetail");
         e.setDescricao("Estética automotiva premium com lavagem técnica, polimento e proteção.");
         e.setTelefone("1199999-9999");
+        e.setCnpj("00000000000191"); // Identificador fictício da demonstração local.
         e.setLatitude(-23.5632);
         e.setLongitude(-46.6544);
         e.setMediaAvaliacao(4.9);

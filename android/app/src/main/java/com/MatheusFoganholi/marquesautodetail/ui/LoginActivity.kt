@@ -21,6 +21,7 @@ import com.MatheusFoganholi.marquesautodetail.util.ajustarBarrasDoSistema
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import org.json.JSONObject
 
 class LoginActivity : AppCompatActivity() {
 
@@ -57,7 +58,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         btnCadastrar.setOnClickListener {
-            startActivity(Intent(this, CadastroActivity::class.java))
+            startActivity(Intent(this, CadastroActivity::class.java).putExtra("perfil", roleSelecionada().name))
         }
     }
 
@@ -69,9 +70,16 @@ class LoginActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun roleSelecionada(): UserRole =
+        if (radioGroupRole.checkedRadioButtonId == R.id.rbLoginEmpresa) UserRole.EMPRESA else UserRole.CLIENTE
+
     private fun fazerLogin(email: String, senha: String) {
+        val role = roleSelecionada()
+        btnEntrar.isEnabled = false
+        radioGroupRole.getChildAt(0).isEnabled = false
+        radioGroupRole.getChildAt(1).isEnabled = false
         RetrofitClient.api(this)
-            .login(LoginRequest(email, senha))
+            .login(LoginRequest(email, senha, role.name))
             .enqueue(
                 object : Callback<AuthResponse> {
                     override fun onResponse(
@@ -79,7 +87,13 @@ class LoginActivity : AppCompatActivity() {
                         response: Response<AuthResponse>,
                     ) {
                         val auth = response.body()
+                        liberarFormulario()
                         if (response.isSuccessful && auth != null) {
+                            // Uma sessão só é salva se o perfil da resposta corresponde à seleção.
+                            if (auth.role != role.name) {
+                                Toast.makeText(this@LoginActivity, "Selecione o tipo correto da sua conta", Toast.LENGTH_LONG).show()
+                                return
+                            }
                             SessionManager(this@LoginActivity).salvarAuth(auth)
                             Toast.makeText(
                                     this@LoginActivity,
@@ -91,7 +105,7 @@ class LoginActivity : AppCompatActivity() {
                         } else {
                             Toast.makeText(
                                     this@LoginActivity,
-                                    "E-mail ou senha inválidos no backend",
+                                    runCatching { JSONObject(response.errorBody()?.string() ?: "{}").optString("erro").ifBlank { "E-mail ou senha inválidos" } }.getOrDefault("Não foi possível entrar"),
                                     Toast.LENGTH_SHORT,
                                 )
                                 .show()
@@ -99,14 +113,21 @@ class LoginActivity : AppCompatActivity() {
                     }
 
                     override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
+                        liberarFormulario()
                         Toast.makeText(
                                 this@LoginActivity,
-                                "Backend indisponível. Inicie a API Spring Boot na porta 8080.",
+                                "Não foi possível conectar. Verifique sua internet e tente novamente.",
                                 Toast.LENGTH_LONG,
                             )
                             .show()
                     }
                 }
             )
+    }
+
+    private fun liberarFormulario() {
+        btnEntrar.isEnabled = true
+        radioGroupRole.getChildAt(0).isEnabled = true
+        radioGroupRole.getChildAt(1).isEnabled = true
     }
 }

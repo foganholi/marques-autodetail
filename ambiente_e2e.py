@@ -207,6 +207,7 @@ class Control(http.server.BaseHTTPRequestHandler):
                     api("auth/register/empresa", {
                         "nome": nome, "nomeFantasia": nome,
                         "email": f"ui.catalogo.{indice}@example.test", "senha": "senha-e2e-123",
+                        "cnpj": f"{indice:012d}00",
                     })
                     nomes.append(nome)
                 for hora in ("09:00", "10:00"):

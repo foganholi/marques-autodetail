@@ -44,6 +44,7 @@
             android:orientation="vertical"
             android:padding="18dp">
 
+            <TextView android:id="@+id/txtEmpresaCnpj" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:text="CNPJ: carregando..." android:textColor="@color/mad_text" android:textSize="16sp" />
             <EditText android:id="@+id/edtEmpresaNome" style="@style/MadInput" android:hint="Nome fantasia" />
             <EditText android:id="@+id/edtEmpresaDescricao" style="@style/MadInput" android:layout_marginTop="10dp" android:hint="Descrição" android:minLines="3" android:gravity="top" />
             <EditText android:id="@+id/edtEmpresaTelefone" style="@style/MadInput" android:layout_marginTop="10dp" android:hint="Telefone / WhatsApp" />

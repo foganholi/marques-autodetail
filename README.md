@@ -8,6 +8,8 @@
 2. Toque em **Baixar aplicativo Android**, abra o APK e autorize a instalação por esse navegador quando o Android solicitar.
 3. Entre com uma das contas de apresentação fornecidas pela equipe. As quatro empresas e seus dados são fictícios.
 
+No login, selecione **Cliente** ou **Empresa**, conforme o perfil da conta. No cadastro de empresa, informe o nome do estabelecimento e o **CNPJ com 14 números**; o cadastro de cliente não exige CNPJ. Os CNPJs da demonstração são fictícios e não representam verificação cadastral na Receita Federal.
+
 A API e o PostgreSQL estão na VPS. O computador pode ficar desligado; o celular precisa de internet. As instruções abaixo servem para executar a cópia local e os testes no laboratório.
 
 ## Abrir no computador da faculdade

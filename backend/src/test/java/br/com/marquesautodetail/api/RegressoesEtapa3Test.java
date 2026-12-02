@@ -261,7 +261,7 @@ class RegressoesEtapa3Test {
             });
     var r =
         f.auth.cadastrarEmpresa(
-            new RegisterRequest("Nome", "novo@example.test", "senha", "11", "Fantasia"));
+            new RegisterRequest("Nome", "novo@example.test", "senha", "11", "Fantasia", "00000000000191"));
     assertEquals(18L, r.empresaId());
     assertEquals("EMPRESA", r.role());
     var cap = ArgumentCaptor.forClass(Empresa.class);

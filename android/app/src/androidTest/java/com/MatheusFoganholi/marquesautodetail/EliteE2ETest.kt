@@ -183,6 +183,7 @@ class EliteE2ETest {
 
     private fun login(role: String = "a") {
         val email = if (role == "empresa") "empresa@marques.com" else "cliente.$role@example.test"
+        clickId(if (role == "empresa") R.id.rbLoginEmpresa else R.id.rbLoginCliente)
         text(R.id.edtEmail, email)
         text(R.id.edtSenha, if (role == "empresa") "123456" else "senha-e2e-123")
         clickId(R.id.btnEntrar)

@@ -51,6 +51,7 @@ def verificar_online(base, out):
     run_id = secrets.token_hex(8)
     customer = {'nome': 'QA Cliente Temporario', 'email': f'qa-cliente-{run_id}@elite-demo.example', 'senha': secrets.token_urlsafe(18)}
     owner = {'nome': 'QA Empresa Temporaria', 'nomeFantasia': f'QA Temporaria {run_id}', 'email': f'qa-empresa-{run_id}@elite-demo.example', 'senha': secrets.token_urlsafe(18)}
+    owner['cnpj'] = '00000000000191'
     # As credenciais e o SQL são gerados antes da primeira alteração para permitir limpeza após falhas.
     gravar(out/'contas_temporarias.json', {'cliente': customer, 'empresa': owner})
     cleanup = f"""BEGIN;

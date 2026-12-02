@@ -139,7 +139,7 @@ class PlanoEquipeHTest {
 
   RegisterRequest cadastro() {
     return new RegisterRequest(
-        "Cliente A", "cliente.a@example.test", "senha-teste", "11999990000", null);
+        "Cliente A", "cliente.a@example.test", "senha-teste", "11999990000", null, "00000000000191");
   }
 
   AgendamentoRequest pedido() {

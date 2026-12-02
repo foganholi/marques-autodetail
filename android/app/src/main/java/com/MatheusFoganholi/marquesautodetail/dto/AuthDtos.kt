@@ -4,7 +4,7 @@
  */
 package com.MatheusFoganholi.marquesautodetail.dto
 
-data class LoginRequest(val email: String, val senha: String)
+data class LoginRequest(val email: String, val senha: String, val role: String? = null)
 
 data class RegisterRequest(
     val nome: String,
@@ -12,6 +12,7 @@ data class RegisterRequest(
     val senha: String,
     val telefone: String? = null,
     val nomeFantasia: String? = null,
+    val cnpj: String? = null,
 )
 
 data class AuthResponse(

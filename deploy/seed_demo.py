@@ -18,6 +18,8 @@ class Api:
 def autenticar(api, conta, perfil):
     registro={'nome':conta['nome'],'email':conta['email'],'senha':conta['senha'],'telefone':conta.get('telefone','(11) 00000-0000')}
     if perfil=='empresa': registro['nomeFantasia']=conta['nomeFantasia']
+    if perfil == 'empresa':
+        registro['cnpj'] = conta.get('cnpj', '00000000000191')
     try:
         api.call('auth/register/'+perfil,registro)
     except urllib.error.HTTPError as err:

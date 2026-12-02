@@ -11,4 +11,9 @@ public record RegisterRequest(
     @Email String email,
     @NotBlank String senha,
     String telefone,
-    String nomeFantasia) {}
+    String nomeFantasia,
+    String cnpj) {
+  public RegisterRequest(String nome, String email, String senha, String telefone, String nomeFantasia) {
+    this(nome, email, senha, telefone, nomeFantasia, null);
+  }
+}
