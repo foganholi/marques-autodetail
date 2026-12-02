@@ -57,6 +57,8 @@ O comando inicia o emulador, compila, instala e abre o aplicativo. Entre com **`
 
 ## Executar e mostrar os testes ao professor
 
+Para conferir os unitários e a integração em sequência, execute `python verificar_apresentacao.py --tipo testes`. O script usa os mesmos casos da entrega e salva um resumo dos XMLs JUnit e JaCoCo em `.local`. Para apresentar cada tipo separadamente, siga os comandos abaixo.
+
 No primeiro PowerShell, pressione **Ctrl+C** para encerrar a API de demonstração. Deixe o emulador aberto; os testes iniciam seus próprios ambientes.
 
 Use o **segundo PowerShell**, na pasta do projeto. Execute um comando por vez e espere terminar. São os mesmos casos do documento entregue.
