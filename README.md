@@ -2,6 +2,8 @@
 
 **Equipe H — Matheus Foganholi Bispo Dantas e Letícia Brandão Torchia.**
 
+**Para mostrar o aplicativo na faculdade, use a versão online do passo 3. A API e o banco já funcionam na VPS; não é necessário iniciá-los no computador do laboratório.** Os passos 4 e 5 são para executar os testes automáticos em um ambiente separado.
+
 ## 1. Baixar e abrir no computador da faculdade
 
 1. Neste [repositório](https://github.com/foganholi/marques-autodetail), clique em **Code > Download ZIP**.
@@ -31,7 +33,7 @@ Se pedir a pasta do SDK, copie o campo **Android SDK Location** do SDK Manager d
 
 Esta versão usa a API e o PostgreSQL da VPS por HTTPS. Precisa de internet; o seu computador pessoal pode ficar desligado. As senhas das contas de apresentação são fornecidas separadamente e não ficam no GitHub.
 
-## 4. Compilar o código baixado e abrir com banco local
+## 4. Preparar o computador para os testes automáticos
 
 O computador precisa de **Python 3, JDK 17, Maven, PostgreSQL e do SDK/emulador do passo 2**. Para o Gradle, use o JDK do Android Studio; a compilação deste projeto foi conferida com JDK 25. Se faltar algum programa, instale-o com o suporte do laboratório antes da apresentação.
 
@@ -46,23 +48,13 @@ Get-ChildItem -Recurse -File | Unblock-File
 
 `configurar` localiza as ferramentas **daquele computador**. Se pedir algum caminho, informe onde o programa está instalado no laboratório. Não copie caminhos do seu PC. `preparar` baixa e compila dependências; precisa de internet na primeira vez e não executa os testes.
 
-No primeiro PowerShell, inicie o banco e a API:
+O PostgreSQL local é usado pelos testes de integração, em uma base exclusiva. Ele não substitui o banco online. Os comandos de teste iniciam seus próprios ambientes; não inicie uma API manualmente para executá-los.
 
-```powershell
-.\executar.cmd api
-```
-
-Aguarde **API PRONTA: http://localhost:18090/api** e mantenha esse terminal aberto. Abra **outro PowerShell na mesma pasta** e execute:
-
-```powershell
-.\executar.cmd instalar --modo demo
-```
-
-O comando compila, instala e abre o aplicativo no emulador. Na base local criada pelo projeto, selecione **Empresa** e entre com **empresa@marques.com**, senha **123456**. Para apresentar como cliente, cadastre uma conta pelo aplicativo. Essa conta de demonstração local é diferente das contas da VPS.
+Se quiser desenvolver uma cópia totalmente local, sem utilizar a VPS, siga a seção **Instalar pelo comando do projeto** em [docs/EMULADOR.md](docs/EMULADOR.md). Esse fluxo é opcional e não é necessário para apresentar o aplicativo online.
 
 ## 5. Executar os testes e mostrar ao professor
 
-Encerre a API local do primeiro terminal com **Ctrl+C**. Os testes usam seus próprios ambientes e um banco local separado do banco da VPS. Unitários e integração podem rodar sem o emulador.
+Os testes usam seus próprios ambientes e um banco local separado do banco da VPS. Unitários e integração podem rodar sem o emulador. As contas e reservas online não são usadas como massa desses testes.
 
 No PowerShell da pasta do projeto, execute um comando por vez:
 
