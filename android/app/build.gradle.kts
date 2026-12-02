@@ -1,4 +1,22 @@
+import java.net.URI
+
 plugins { id("com.android.application") }
+
+val onlineApiUrl = providers.gradleProperty("eliteApiUrl")
+    .orElse("https://configure.example/api/")
+    .get()
+
+val validarEndpointOnline = tasks.register("validarEndpointOnline") {
+    doLast {
+        val uri = URI(onlineApiUrl)
+        require(uri.scheme == "https" && uri.host != null &&
+            uri.host != "configure.example" && uri.host != "localhost" &&
+            uri.host != "10.0.2.2" && uri.path == "/api/" &&
+            uri.query == null && uri.fragment == null && uri.userInfo == null) {
+            "Informe -PeliteApiUrl=https://SEU_HOST/api/ para gerar o APK conectado ao servidor."
+        }
+    }
+}
 
 android {
     namespace = "com.MatheusFoganholi.marquesautodetail"
@@ -37,12 +55,26 @@ android {
                 "proguard-rules.pro",
             )
         }
+        // APK de apresentação instalado diretamente no Android, conectado por HTTPS à VPS.
+        create("online") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".online"
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            enableAndroidTestCoverage = false
+            buildConfigField("String", "API_BASE_URL", "\"$onlineApiUrl\"")
+            matchingFallbacks += listOf("release", "debug")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures { buildConfig = true }
+}
+
+tasks.matching { it.name == "preOnlineBuild" }.configureEach {
+    dependsOn(validarEndpointOnline)
 }
 
 dependencies {

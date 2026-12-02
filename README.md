@@ -2,6 +2,14 @@
 
 **Equipe H — Matheus Foganholi Bispo Dantas e Letícia Brandão Torchia.**
 
+## Instalar no celular Android
+
+1. No celular, abra **https://elite-9a6d47.89-117-144-81.sslip.io/**.
+2. Toque em **Baixar aplicativo Android**, abra o APK e autorize a instalação por esse navegador quando o Android solicitar.
+3. Entre com uma das contas de apresentação fornecidas pela equipe. As quatro empresas e seus dados são fictícios.
+
+A API e o PostgreSQL estão na VPS. O computador pode ficar desligado; o celular precisa de internet. As instruções abaixo servem para executar a cópia local e os testes no laboratório.
+
 ## Abrir no computador da faculdade
 
 ### 1. Baixe o projeto

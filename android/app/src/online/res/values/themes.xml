@@ -1,0 +1,22 @@
+<resources>
+    <!-- Mantém os seletores e as barras legíveis no APK usado no celular. -->
+    <style name="Base.Theme.MarquesAutoDetail" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textColorHint">#808080</item>
+        <item name="android:editTextStyle">@style/Widget.AppCompat.EditText</item>
+        <item name="android:windowBackground">@color/mad_bg</item>
+        <item name="android:statusBarColor">@color/mad_bg</item>
+        <item name="android:navigationBarColor">@color/mad_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:spinnerDropDownItemStyle">@style/EliteOnlineSpinnerItem</item>
+        <item name="android:spinnerItemStyle">@style/EliteOnlineSpinnerItem</item>
+    </style>
+
+    <style name="EliteOnlineSpinnerItem" parent="android:style/Widget.DropDownItem.Spinner">
+        <item name="android:textColor">@color/mad_text</item>
+        <item name="android:background">@color/mad_surface</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+</resources>

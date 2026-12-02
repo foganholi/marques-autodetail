@@ -1,0 +1,26 @@
+{$ELITE_HOST} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+
+    handle /api/* {
+        request_body {
+            max_size 128KB
+        }
+        reverse_proxy elite-api:8080
+    }
+
+    handle_path /downloads/* {
+        root * /srv/downloads
+        header Cache-Control "no-store"
+        file_server
+    }
+
+    handle {
+        root * /srv/www
+        file_server
+    }
+}

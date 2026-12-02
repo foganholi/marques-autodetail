@@ -109,8 +109,8 @@ class ClienteHomeActivity : AppCompatActivity() {
         val lat = localizacao?.latitude ?: -23.5505
         val lng = localizacao?.longitude ?: -46.6333
         txtLocalizacao.text =
-            if (localizacao != null) "Empresas reais próximas da sua localização"
-            else "Empresas reais próximas de São Paulo"
+            if (localizacao != null) "Empresas próximas da sua localização"
+            else "Empresas próximas de São Paulo"
 
         RetrofitClient.api(this)
             .listarEmpresasProximas(lat, lng)
