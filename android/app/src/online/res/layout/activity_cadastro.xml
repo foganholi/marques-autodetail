@@ -65,6 +65,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:hint="@string/name_hint"
+            android:inputType="textCapWords"
             android:textColor="@android:color/black"
             android:textColorHint="#808080"
             android:background="@drawable/bg_input_dark"
