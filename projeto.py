@@ -499,7 +499,7 @@ def e2e(c, ciclo, amostra, offline=False):
         ELITE_MAVEN_REPO=c["maven_repo"],
         ELITE_ANDROID_SDK=c["sdk"],
         ELITE_PYTHON=sys.executable,
-        ELITE_E2E_DB="elite_e2e_apresentacao",
+        ELITE_E2E_DB="elite_e2e_" + ciclo.replace("-", "_"),
     )
     # Não reaproveita uma API cuja versão e origem não pertencem a esta execução.
     for port in [18080, 18081, 18082, 6301]:

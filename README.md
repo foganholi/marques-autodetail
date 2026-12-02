@@ -49,6 +49,8 @@ O comando inicia o emulador, compila, instala e abre o aplicativo. Entre com **`
 
 ## Executar e mostrar os testes ao professor
 
+No primeiro PowerShell, pressione **Ctrl+C** para encerrar a API de demonstração. Deixe o emulador aberto; os testes iniciam seus próprios ambientes.
+
 Use o **segundo PowerShell**, na pasta do projeto. Execute um comando por vez e espere terminar. São os mesmos casos do documento entregue.
 
 ### 1. Unitários — 97 testes

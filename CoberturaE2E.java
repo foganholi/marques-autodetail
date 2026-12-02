@@ -16,6 +16,41 @@ import org.jacoco.report.xml.XMLFormatter;
  */
 public class CoberturaE2E {
   public static void main(String[] a) throws Exception {
+    if (a[0].equals("merge-analyzed")) {
+      // Mantém todo o denominador dos arquivos compilados. Proxies criados pelo Spring
+      // em tempo de execução não fazem parte desses arquivos e têm IDs variáveis.
+      CoverageBuilder compiled = new CoverageBuilder();
+      new Analyzer(new ExecFileLoader().getExecutionDataStore(), compiled)
+          .analyzeAll(new File(a[2]));
+      Map<String, Long> expected = new HashMap<>();
+      for (var cls : compiled.getClasses()) expected.put(cls.getName(), cls.getId());
+      ExecFileLoader merged = new ExecFileLoader();
+      Set<String> runtimeOnly = new TreeSet<>();
+      for (int i = 3; i < a.length; i++) {
+        ExecFileLoader part = new ExecFileLoader();
+        part.load(new File(a[i]));
+        for (var session : part.getSessionInfoStore().getInfos())
+          merged.getSessionInfoStore().visitSessionInfo(session);
+        for (var entry : part.getExecutionDataStore().getContents()) {
+          Long id = expected.get(entry.getName());
+          if (id == null) {
+            runtimeOnly.add(entry.getName());
+            continue;
+          }
+          if (id.longValue() != entry.getId())
+            throw new IllegalArgumentException("Bytecode compilado diferente: " + entry.getName());
+          merged.getExecutionDataStore().put(entry);
+        }
+      }
+      merged.save(new File(a[1]), false);
+      Files.writeString(
+          new File(a[1] + ".verificacao.json").toPath(),
+          "{\"classes_compiladas_no_denominador\":" + expected.size()
+              + ",\"classes_de_runtime_fora_dos_arquivos_analisados\":["
+              + String.join(",", runtimeOnly.stream().map(x -> "\"" + x + "\"").toList())
+              + "]}", StandardCharsets.UTF_8);
+      return;
+    }
     if (a[0].equals("merge")) {
       ExecFileLoader merged = new ExecFileLoader();
       Map<String, Long> ids = new HashMap<>();

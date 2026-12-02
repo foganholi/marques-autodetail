@@ -117,6 +117,8 @@ class EliteE2ETest {
                 onView(withId(id)).check { v, missing ->
                     if (missing != null) throw missing
                     val view = v ?: throw AssertionError("Controle ausente")
+                    // Ao voltar de outra tela, aguarda a janela aceitar o próximo toque.
+                    Assert.assertTrue("Aguardar a janela ativa antes de clicar", view.hasWindowFocus())
                     val rect = android.graphics.Rect()
                     Assert.assertTrue(view.getGlobalVisibleRect(rect))
                     Assert.assertFalse(

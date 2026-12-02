@@ -34,6 +34,10 @@ Antes do dia da apresentação, execute `executar.cmd verificar` e `executar.cmd
 
 ## O que cada tipo verifica
 
+Cada ciclo E2E cria um banco exclusivo `elite_e2e_ciclo_*`, sem apagar os anteriores. Isso reproduz a inicialização dos dados incluída na medição da Etapa 4. A cobertura da API considera inicialização, fixtures e jornadas Android; o banco de demonstração permanece separado.
+
+O helper de cliques aguarda a janela ativa, o controle habilitado, a posição estável e o teclado fechado. Essa sincronização não altera os casos nem suas asserções de resultado. Quando houver falha, preserve o ciclo inicial e identifique separadamente o reteste.
+
 | Tipo | Execução | Dependências reais | Dependências controladas |
 |---|---|---|---|
 | Unitário da API | JUnit 5 | Serviços, regras e conversores | Repositórios/autenticação via Mockito |
